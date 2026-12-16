@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>くろすけゲームセンター</title>
+<meta name="description" content="ねずみのくろすけのミニゲーム集。スマホでもPCでも遊べます。">
+<meta property="og:title" content="くろすけゲームセンター">
+<meta property="og:description" content="ねずみのくろすけのミニゲーム集。全11本、スマホでもPCでも遊べます。">
+<meta property="og:type" content="website">
+<style>
+/* VOICE: ふざけた夜のゲーセン、でも手触りは丁寧
+   IDEA: 駄菓子屋の横のミニゲーム筐体の並び
+   PICTURE: 夜空にくろすけ、カードが筐体
+   COLOUR and TYPE: 夜の紫 + 星の黄色 / M PLUS Rounded 1c
+   LAYOUT: 上にくろすけ、下にカード1列(スマホ) */
+:root{color-scheme:dark;--bg:#1b1442;--ink:#fff;--card:#2c2266;--acc:#ffcc33}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0,#3a2a80,var(--bg));color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;min-height:100vh;padding:24px 16px 40px}
+header{text-align:center;max-width:560px;margin:0 auto}
+h1{font-size:clamp(22px,7.4vw,32px);line-height:1.1;margin:12px 0 4px}
+header p{margin:0;opacity:.8;font-size:14px}
+.kuro{width:124px;height:124px;margin:0 auto;position:relative;animation:bob 2.4s ease-in-out infinite}
+.kuro img{width:100%;height:100%}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){.kuro{animation:none}}
+ul{list-style:none;padding:0;margin:24px auto 0;max-width:560px;display:grid;gap:12px}
+a.c{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:18px;padding:14px 16px;color:inherit;text-decoration:none;min-height:64px;border:2px solid transparent}
+a.c:active,a.c:focus-visible{border-color:var(--acc);outline:none}
+.n{flex:none;width:40px;height:40px;border-radius:12px;background:var(--acc);color:#2a1f5c;font-weight:800;display:grid;place-items:center;font-size:18px}
+.c b{display:block;font-size:17px}.c small{opacity:.75;font-size:13px}
+a.main{background:linear-gradient(135deg,#ffcc33,#ff9f43);color:#2a1f5c}.main .n{background:#2a1f5c;color:#ffcc33}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<header>
+  <div class="kuro"><img id="face" alt="青いマフラーをしたねずみのくろすけ"></div>
+  <h1>くろすけゲームセンター</h1>
+  <p>くろすけが作ったゲームたち。だいたいくそゲー。</p>
+</header>
+<ul id="list"></ul>
+<script id="kuro-art">
+/* くろすけの絵(全ゲーム共通)。直したら  node くろすけ素材/apply.js  で全ゲームに反映 */
+window.Kuro=(()=>{
+  const FACE='M0 -35C24 -35 38 -16 39 6C40 28 22 36 0 36C-22 36 -40 28 -39 6C-38 -16 -24 -35 0 -35Z';
+  const eye=c=>[-18,18].map(x=>`<ellipse cx="${x}" cy="-7" rx="6.5" ry="7.5" fill="${c}"/><circle cx="${x+2}" cy="-10" r="2.2" fill="#fff"/>`).join('');
+  const body=`<path d="M30 34C54 40 60 22 52 14" fill="none" stroke="#e2a09c" stroke-width="5" stroke-linecap="round"/>
+<g stroke="#6d5751" stroke-width="1.5"><ellipse cx="-40" cy="-15" rx="13" ry="17" transform="rotate(-18 -40 -15)" fill="#b08a7c"/><ellipse cx="40" cy="-15" rx="13" ry="17" transform="rotate(18 40 -15)" fill="#b08a7c"/></g>
+<ellipse cx="-40" cy="-12" rx="8" ry="12" transform="rotate(-18 -40 -12)" fill="#efa9a4"/><ellipse cx="40" cy="-12" rx="8" ry="12" transform="rotate(18 40 -12)" fill="#efa9a4"/>
+<clipPath id="f"><path d="${FACE}"/></clipPath><path d="${FACE}" fill="#f7eee1"/><g clip-path="url(#f)"><path d="M6 -40C14 -28 22 -20 25 -9C28 2 33 8 44 14V-40Z" fill="#5f5b66"/><path d="M-44 -22C-34 -20 -33 -6 -44 4Z" fill="#5f5b66"/><ellipse cx="0" cy="16" rx="21" ry="14" fill="#fffaf2"/></g>
+<path d="${FACE}" fill="none" stroke="#6d5751" stroke-width="1.5"/><path d="M0 -2C5 -2 7 5 7 9C7 13 3 15 0 15C-3 15 -7 13 -7 9C-7 5 -5 -2 0 -2Z" fill="#e58d94"/>
+<path d="M0 15V18M-8 18Q-4 22 0 18Q4 22 8 18" fill="none" stroke="#8a6a64" stroke-width="1.6" stroke-linecap="round"/><path d="M-22 13L-44 9M-22 17L-43 20M22 13L44 9M22 17L43 20" stroke="#cfc3b6" stroke-width="1.4" stroke-linecap="round"/>`;
+  const scarf=`<path d="M-35 22Q0 42 35 22L32 33Q0 51 -32 33Z" fill="#2f7fd6"/><path d="M14 35L27 51L14 54L6 39Z" fill="#2466b3"/><path d="M-20 31L-18 39M0 35V43" stroke="#8fc0f2" stroke-width="3" stroke-linecap="round"/>`;
+  const soot=`<clipPath id="g"><path d="${FACE}"/></clipPath><g clip-path="url(#g)" fill="#1b161d"><path d="${FACE}" opacity=".5"/><path d="M-42 -2C-30 -8 -30 -18 -20 -18C-10 -18 -8 -28 4 -25C16 -22 18 -16 30 -18L44 -40H-44Z" opacity=".75"/><path d="M-42 4C-32 6 -26 14 -30 24L-44 30ZM42 2C32 8 28 14 32 24L44 28Z" opacity=".7"/><ellipse cx="10" cy="25" rx="9" ry="4" opacity=".5"/></g>`;
+  const svg=s=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -60 120 120" width="360" height="360">${s}</svg>`,url=s=>'data:image/svg+xml,'+encodeURIComponent(svg(s));
+  const ras=s=>{const c=document.createElement('canvas'),i=new Image();c.width=c.height=360;i.onload=()=>c.getContext('2d').drawImage(i,0,0,360,360);i.src=url(s);return c}; // 先に画像にしておくと軽い
+  const A=ras(body),B=ras(soot),C=ras(scarf);
+  return{
+    img:(eyes='#17121a')=>url(body+scarf+eye(eyes)),
+    /* 原点を中心に、体の半径 r で描く。look:[x,y] 目線 / shut 目をとじる / soot 0〜1 すすけ具合 */
+    draw(cx,r,{look=[0,0],shut=false,soot=0,big=1}={}){
+      cx.save();cx.scale(r/37,r/37);cx.drawImage(A,-60,-60,120,120);
+      if(soot>0){cx.save();cx.globalAlpha*=soot;cx.drawImage(B,-60,-60,120,120);cx.restore()}
+      cx.drawImage(C,-60,-60,120,120);
+      for(const s of[-1,1]){const x=s*18+look[0]*3,y=-7+look[1]*3;
+        if(shut){cx.strokeStyle='#17121a';cx.lineWidth=3;cx.lineCap='round';cx.beginPath();cx.moveTo(x-6,y);cx.quadraticCurveTo(x,y+5,x+6,y);cx.stroke();continue}
+        cx.fillStyle='#17121a';cx.beginPath();cx.ellipse(x,y,6.5*big,7.5*big,0,0,Math.PI*2);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.arc(x+2+look[0]*1.5,y-3+look[1]*1.5,2.3*big,0,Math.PI*2);cx.fill()}
+      cx.restore();
+    }};
+})();
+</script>
+<script>
+{
+const games=[
+ ["akari.html","新","くろすけは、あかりがにがて","光をよけて巣穴に帰るパズル。全24面",true],
+ ["entotsu.html","▲","くろすけ、えんとつをのぼる","引っぱって飛んで、てっぺんの夜空をめざす",true],
+ ["hoshi.html","★","くろすけのほしあつめ","星をキャッチ、爆弾はよけて。ゆびで左右に動かす",false],
+ ["k1.html","1","ボタンを押すな","押したらだめ。ほんとに",false],
+ ["k2.html","2","くろすけ放置育成","ほっとくと育つ。さわると縮む",false],
+ ["k3.html","3","絶対に負けるジャンケン","くろすけは後出しの天才",false],
+ ["k4.html","4","使用量使い切りチャレンジ","リセットまでに100%いけるか",false],
+ ["k5.html","5","連打しすぎ注意","10秒でちょうど77回",false],
+ ["k6.html","6","くろすけを探せ","暗闇を照らして本物を見つける",false],
+ ["k7.html","7","10秒ぴったり","3秒でタイマーが消える",false],
+ ["k8.html","8","くろすけ占い","当たるかはくろすけの気分",false]];
+document.getElementById('list').innerHTML=games.map(g=>`<li><a class="c${g[4]?' main':''}" href="${g[0]}"><span class="n">${g[1]}</span><span><b>${g[2]}</b><small>${g[3]}</small></span></a></li>`).join('');
+document.getElementById('face').src=Kuro.img();
+}
+</script>
+</body>
+</html>

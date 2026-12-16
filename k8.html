@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>くろすけ占い</title>
+<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(#3a2a6a,#120a2a);color:#fff;font-family:sans-serif;text-align:center;padding:20px;box-sizing:border-box}
+button{font-size:22px;padding:14px 36px;border:none;border-radius:999px;background:#fc3;color:#222;cursor:pointer;margin-top:20px}#r{font-size:22px;line-height:1.8;min-height:160px;margin-top:20px}</style></head><body><a href="index.html" style="position:fixed;left:10px;bottom:10px;z-index:99;background:rgba(0,0,0,.6);color:#fff;padding:10px 14px;border-radius:999px;font:14px sans-serif;text-decoration:none">← メニュー</a>
+<h1>🔮 くろすけ占い</h1><p>当たる確率：くろすけの気分しだい</p><button id="b">占う</button><div id="r"></div>
+<script>
+const luck=["大吉","中吉","小吉","吉","末吉","凶","くろすけ吉","測定不能","超大吉（今日だけ）"];
+const item=["靴下の片方","ぬるい麦茶","レシート","消しゴムのカス","知らない人の傘","3日前のおにぎり","Wi-Fiのパスワード","くろすけのぬいぐるみ"];
+const adv=["使用量は使い切るとよい","くそゲーを1本遊ぶと運気アップ","今日は早く寝よう","右を見ると何かある（たぶん壁）","おやつの時間はいい時間","冷蔵庫を開けると幸せ","ジャンケンはやめておこう"];
+const p=a=>a[Math.floor(Math.random()*a.length)];
+document.getElementById('b').onclick=()=>{const r=document.getElementById('r');r.textContent='くろすけが考え中…';
+ setTimeout(()=>{r.innerHTML=`運勢：<b style="font-size:36px;color:#fc3">${p(luck)}</b><br>ラッキーアイテム：${p(item)}<br>ひとこと：${p(adv)}`},1200)};
+</script></body></html>

@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>絶対に負けるジャンケン</title>
+<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#ffd;font-family:sans-serif;text-align:center}
+button{font-size:48px;margin:8px;padding:10px 20px;border-radius:16px;border:3px solid #333;background:#fff;cursor:pointer}#r{font-size:24px;margin:20px;min-height:100px}</style></head><body><a href="index.html" style="position:fixed;left:10px;bottom:10px;z-index:99;background:rgba(0,0,0,.6);color:#fff;padding:10px 14px;border-radius:999px;font:14px sans-serif;text-decoration:none">← メニュー</a>
+<h1>くろすけとジャンケン</h1><div><button data-h="0">✊</button><button data-h="1">✌️</button><button data-h="2">✋</button></div><div id="r"></div>
+<script>
+const H=['✊','✌️','✋'],r=document.getElementById('r');let lose=0;
+const ex=["くろすけは後出しの天才","今の見えた？","反射神経です","くろすけは心が読める","実はカメラで見てる（うそ）","あきらめも肝心","くろすけ連勝中！"];
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+ const h=+b.dataset.h,k=(h+2)%3;lose++;
+ if(lose===50){r.innerHTML=`あなた：${H[h]}　くろすけ：${H[(h+1)%3]}<br>🎉 あなたの勝ち！<br>…と思った？50回付き合ってくれたお礼だよ`;return}
+ r.innerHTML=`あなた：${H[h]}　くろすけ：${H[k]}<br>くろすけの勝ち！（${lose}連勝）<br><small>${ex[Math.floor(Math.random()*ex.length)]}</small>`});
+</script></body></html>

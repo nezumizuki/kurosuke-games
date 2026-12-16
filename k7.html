@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>10秒ぴったり</title>
+<style>body{margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fef6e4;font-family:sans-serif;text-align:center}
+#t{font-size:72px;font-family:monospace;transition:opacity 1s}button{font-size:26px;padding:14px 40px;border-radius:999px;border:none;background:#f582ae;color:#fff;cursor:pointer;margin-top:20px}#m{font-size:20px;min-height:60px}</style></head><body><a href="index.html" style="position:fixed;left:10px;bottom:10px;z-index:99;background:rgba(0,0,0,.6);color:#fff;padding:10px 14px;border-radius:999px;font:14px sans-serif;text-decoration:none">← メニュー</a>
+<div id="t">0.00</div><button id="b">スタート</button><p id="m">10.00秒ぴったりで止めよう。<br>3秒すぎるとタイマーが消えるよ（くそ仕様）</p>
+<script>
+let st=0,id=0;const T=document.getElementById('t'),b=document.getElementById('b'),m=document.getElementById('m');
+b.onclick=()=>{if(!st){st=performance.now();T.style.opacity=1;b.textContent='ストップ';m.textContent='';
+  id=setInterval(()=>{const s=(performance.now()-st)/1000;T.textContent=s.toFixed(2);if(s>3)T.style.opacity=0;if(s>5)m.textContent='…くろすけも数えてる…'},10)}
+ else{clearInterval(id);const s=(performance.now()-st)/1000,d=Math.abs(s-10);T.style.opacity=1;T.textContent=s.toFixed(2);st=0;b.textContent='もう一回';
+  m.textContent=d<.01?'🏆 神。人間タイマー':d<.1?'🎉 すごい！ほぼぴったり':d<.5?'おしい！':d<2?'まあまあ':'体内時計こわれてない？'}};
+</script></body></html>

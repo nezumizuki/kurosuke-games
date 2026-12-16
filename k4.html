@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>使用量使い切りチャレンジ</title>
+<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#111;color:#eee;font-family:sans-serif;text-align:center}
+#bar{width:300px;height:30px;border:2px solid #fff;border-radius:15px;overflow:hidden}#f{height:100%;width:30%;background:linear-gradient(90deg,#3c3,#fc3,#f33)}
+button{margin-top:20px;font-size:22px;padding:14px 30px;border:none;border-radius:999px;background:#fc3;cursor:pointer}#t{font-size:28px;margin:12px}</style></head><body><a href="index.html" style="position:fixed;left:10px;bottom:10px;z-index:99;background:rgba(0,0,0,.6);color:#fff;padding:10px 14px;border-radius:999px;font:14px sans-serif;text-decoration:none">← メニュー</a>
+<h2>リセットまでに使用量を使い切れ！</h2><div id="t">残り 15:00</div><div id="bar"><div id="f"></div></div><p id="p">30%</p>
+<button id="b">くろすけに仕事させる</button><p id="m"></p>
+<script>
+let pct=30,left=900,done=false;const f=document.getElementById('f'),p=document.getElementById('p'),m=document.getElementById('m'),t=document.getElementById('t');
+const jobs=["くそゲーを作らせた +3%","長文の詩を書かせた +2%","意味のない表を作らせた +1%","円周率を語らせた +2%","自分のコードを10回レビューさせた +4%"];
+document.getElementById('b').onclick=()=>{if(done)return;const j=jobs[Math.floor(Math.random()*jobs.length)];pct=Math.min(100,pct+ +j.match(/\+(\d)/)[1]);upd();m.textContent=j;
+ if(pct>=100){done=true;m.textContent='🎉 使い切った！くろすけはへとへと';}};
+function upd(){f.style.width=pct+'%';p.textContent=pct+'%'}
+setInterval(()=>{if(done)return;left--;t.textContent=`残り ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
+ if(left<=0){done=true;m.textContent=`⏰ リセット！ ${pct}%で終了。${pct<100?'もったいない…':''}`}},1000);
+</script></body></html>

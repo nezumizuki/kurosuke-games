@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ボタンを押すな</title>
+<style>body{margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fee;font-family:sans-serif;overflow:hidden}
+#b{position:absolute;font-size:24px;padding:20px 40px;border-radius:50px;border:none;background:#e33;color:#fff;font-weight:bold;cursor:pointer;transition:.15s}
+#m{font-size:22px;text-align:center;padding:20px;min-height:80px}</style></head><body><a href="index.html" style="position:fixed;left:10px;bottom:10px;z-index:99;background:rgba(0,0,0,.6);color:#fff;padding:10px 14px;border-radius:999px;font:14px sans-serif;text-decoration:none">← メニュー</a>
+<div id="m">このボタンは絶対に押さないでください。</div><button id="b">押すな</button>
+<script>
+const msgs=["押すなって言ったよね？","なんで押したの","もう一回押したら怒るよ","怒った","…","くろすけは悲しい","ボタンにも人生がある","わかった、逃げる","捕まえられるもんなら","ずるい！","じゃあ小さくなる","ほら押しにくいでしょ","…まだ押すの？","あなたの勝ち。おめでとう。何も起きません。","本当に何も起きません","しつこい","🎉 100回押したらいいことあるかも"];
+let n=0;const b=document.getElementById('b'),m=document.getElementById('m');
+b.style.top='60%';b.style.left='calc(50% - 70px)';
+b.onclick=()=>{n++;m.textContent=msgs[Math.min(n-1,msgs.length-1)]+` (${n}回目)`;
+ if(n>=8){b.style.left=Math.random()*(innerWidth-150)+'px';b.style.top=Math.random()*(innerHeight-80)+'px'}
+ if(n>=11)b.style.transform=`scale(${Math.max(.3,1-(n-10)*.1)})`;
+ if(n>=100){b.remove();m.innerHTML='<h1 style="font-size:40px">🏆 何も起きない賞 受賞</h1>'}};
+b.onmouseenter=()=>{if(n>=8&&n<20&&Math.random()<.5){b.style.left=Math.random()*(innerWidth-150)+'px';b.style.top=Math.random()*(innerHeight-80)+'px'}};
+</script></body></html>

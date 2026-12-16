@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>くろすけのほしあつめ</title>
+<style>
+  html,body{margin:0;height:100%;background:#0d1030;overflow:hidden;font-family:"Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;touch-action:none}
+  canvas{display:block;margin:0 auto;background:linear-gradient(#141a4a,#2a1f5c);}
+  #ui{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+  #panel{pointer-events:auto;background:rgba(255,255,255,.95);border-radius:20px;padding:24px 32px;text-align:center;max-width:320px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+  h1{margin:0 0 8px;font-size:24px;color:#2a1f5c}
+  p{margin:6px 0;color:#444;font-size:14px;line-height:1.6}
+  button{margin-top:12px;font-size:18px;padding:10px 28px;border:none;border-radius:999px;background:#ffcc33;color:#2a1f5c;font-weight:bold;cursor:pointer}
+  .hidden{display:none!important}
+</style>
+</head>
+<body><a href="index.html" style="position:fixed;left:10px;bottom:10px;z-index:99;background:rgba(0,0,0,.6);color:#fff;padding:10px 14px;border-radius:999px;font:14px sans-serif;text-decoration:none">← メニュー</a>
+<canvas id="c"></canvas>
+<div id="ui"><div id="panel">
+  <h1 id="title">くろすけのほしあつめ</h1>
+  <p id="msg">⭐ ほしをキャッチ！<br>💣 ばくだんはよけてね<br>🌙 つきでパワーアップ！<br><br>← → キー or 画面タッチで移動</p>
+  <button id="btn">はじめる</button>
+</div></div>
+<script id="kuro-art">
+/* くろすけの絵(全ゲーム共通)。直したら  node くろすけ素材/apply.js  で全ゲームに反映 */
+window.Kuro=(()=>{
+  const FACE='M0 -35C24 -35 38 -16 39 6C40 28 22 36 0 36C-22 36 -40 28 -39 6C-38 -16 -24 -35 0 -35Z';
+  const eye=c=>[-18,18].map(x=>`<ellipse cx="${x}" cy="-7" rx="6.5" ry="7.5" fill="${c}"/><circle cx="${x+2}" cy="-10" r="2.2" fill="#fff"/>`).join('');
+  const body=`<path d="M30 34C54 40 60 22 52 14" fill="none" stroke="#e2a09c" stroke-width="5" stroke-linecap="round"/>
+<g stroke="#6d5751" stroke-width="1.5"><ellipse cx="-40" cy="-15" rx="13" ry="17" transform="rotate(-18 -40 -15)" fill="#b08a7c"/><ellipse cx="40" cy="-15" rx="13" ry="17" transform="rotate(18 40 -15)" fill="#b08a7c"/></g>
+<ellipse cx="-40" cy="-12" rx="8" ry="12" transform="rotate(-18 -40 -12)" fill="#efa9a4"/><ellipse cx="40" cy="-12" rx="8" ry="12" transform="rotate(18 40 -12)" fill="#efa9a4"/>
+<clipPath id="f"><path d="${FACE}"/></clipPath><path d="${FACE}" fill="#f7eee1"/><g clip-path="url(#f)"><path d="M6 -40C14 -28 22 -20 25 -9C28 2 33 8 44 14V-40Z" fill="#5f5b66"/><path d="M-44 -22C-34 -20 -33 -6 -44 4Z" fill="#5f5b66"/><ellipse cx="0" cy="16" rx="21" ry="14" fill="#fffaf2"/></g>
+<path d="${FACE}" fill="none" stroke="#6d5751" stroke-width="1.5"/><path d="M0 -2C5 -2 7 5 7 9C7 13 3 15 0 15C-3 15 -7 13 -7 9C-7 5 -5 -2 0 -2Z" fill="#e58d94"/>
+<path d="M0 15V18M-8 18Q-4 22 0 18Q4 22 8 18" fill="none" stroke="#8a6a64" stroke-width="1.6" stroke-linecap="round"/><path d="M-22 13L-44 9M-22 17L-43 20M22 13L44 9M22 17L43 20" stroke="#cfc3b6" stroke-width="1.4" stroke-linecap="round"/>`;
+  const scarf=`<path d="M-35 22Q0 42 35 22L32 33Q0 51 -32 33Z" fill="#2f7fd6"/><path d="M14 35L27 51L14 54L6 39Z" fill="#2466b3"/><path d="M-20 31L-18 39M0 35V43" stroke="#8fc0f2" stroke-width="3" stroke-linecap="round"/>`;
+  const soot=`<clipPath id="g"><path d="${FACE}"/></clipPath><g clip-path="url(#g)" fill="#1b161d"><path d="${FACE}" opacity=".5"/><path d="M-42 -2C-30 -8 -30 -18 -20 -18C-10 -18 -8 -28 4 -25C16 -22 18 -16 30 -18L44 -40H-44Z" opacity=".75"/><path d="M-42 4C-32 6 -26 14 -30 24L-44 30ZM42 2C32 8 28 14 32 24L44 28Z" opacity=".7"/><ellipse cx="10" cy="25" rx="9" ry="4" opacity=".5"/></g>`;
+  const svg=s=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -60 120 120" width="360" height="360">${s}</svg>`,url=s=>'data:image/svg+xml,'+encodeURIComponent(svg(s));
+  const ras=s=>{const c=document.createElement('canvas'),i=new Image();c.width=c.height=360;i.onload=()=>c.getContext('2d').drawImage(i,0,0,360,360);i.src=url(s);return c}; // 先に画像にしておくと軽い
+  const A=ras(body),B=ras(soot),C=ras(scarf);
+  return{
+    img:(eyes='#17121a')=>url(body+scarf+eye(eyes)),
+    /* 原点を中心に、体の半径 r で描く。look:[x,y] 目線 / shut 目をとじる / soot 0〜1 すすけ具合 */
+    draw(cx,r,{look=[0,0],shut=false,soot=0,big=1}={}){
+      cx.save();cx.scale(r/37,r/37);cx.drawImage(A,-60,-60,120,120);
+      if(soot>0){cx.save();cx.globalAlpha*=soot;cx.drawImage(B,-60,-60,120,120);cx.restore()}
+      cx.drawImage(C,-60,-60,120,120);
+      for(const s of[-1,1]){const x=s*18+look[0]*3,y=-7+look[1]*3;
+        if(shut){cx.strokeStyle='#17121a';cx.lineWidth=3;cx.lineCap='round';cx.beginPath();cx.moveTo(x-6,y);cx.quadraticCurveTo(x,y+5,x+6,y);cx.stroke();continue}
+        cx.fillStyle='#17121a';cx.beginPath();cx.ellipse(x,y,6.5*big,7.5*big,0,0,Math.PI*2);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.arc(x+2+look[0]*1.5,y-3+look[1]*1.5,2.3*big,0,Math.PI*2);cx.fill()}
+      cx.restore();
+    }};
+})();
+</script>
+<script>
+const cv=document.getElementById('c'),cx=cv.getContext('2d');
+let W,H;function resize(){W=cv.width=Math.min(innerWidth,480);H=cv.height=innerHeight}resize();addEventListener('resize',resize);
+
+const bgStars=Array.from({length:60},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.5+.3,t:Math.random()*6}));
+let p,items,parts,score,life,best=0,t,spawn,running=false,big=0,combo=0,keys={},touchX=null;
+
+function reset(){p={x:W/2,y:H-70,r:22,blink:0,hurt:0};items=[];parts=[];score=0;life=3;t=0;spawn=0;big=0;combo=0}
+addEventListener('keydown',e=>keys[e.key]=true);addEventListener('keyup',e=>keys[e.key]=false);
+cv.addEventListener('pointerdown',e=>touchX=e.offsetX);cv.addEventListener('pointermove',e=>{if(touchX!==null)touchX=e.offsetX});
+addEventListener('pointerup',()=>touchX=null);
+
+function add(){
+  const lv=Math.min(t/1800,1),r=Math.random();
+  const type=r<.06?'moon':r<.28+lv*.22?'bomb':'star';
+  items.push({type,x:20+Math.random()*(W-40),y:-20,vy:2+Math.random()*1.5+lv*3,rot:0,r:type==='moon'?16:14});
+}
+function burst(x,y,col,n=10){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=Math.random()*4+1;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:30,col})}}
+
+function drawStar(x,y,r,rot,col){cx.save();cx.translate(x,y);cx.rotate(rot);cx.beginPath();
+  for(let i=0;i<10;i++){const rr=i%2?r*.45:r,a=i*Math.PI/5-Math.PI/2;cx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}
+  cx.closePath();cx.fillStyle=col;cx.fill();cx.restore()}
+
+function drawKuro(){
+  const r=p.r*(big>0?1.5:1);if(p.hurt>0&&Math.floor(p.hurt/4)%2)return;
+  cx.save();cx.translate(p.x,p.y);
+  const dir=keys.ArrowLeft||keys.a?-1:keys.ArrowRight||keys.d?1:touchX!==null?Math.max(-1,Math.min(1,(touchX-p.x)/40)):0;
+  Kuro.draw(cx,r,{look:[dir,-.5],shut:p.blink>0});
+  if(big>0){cx.fillStyle='#ffcc33';drawStar(0,-r-10,8,t*.1,'#ffcc33')}
+  cx.restore();
+}
+
+let last=0,acc=0;
+function loop(now=0){
+  requestAnimationFrame(loop);
+  acc+=Math.min(now-last,100);last=now;
+  let n=0;while(acc>=1000/60-.5){acc-=1000/60;n++}
+  while(n-->0)frame();
+}
+function frame(){
+  cx.clearRect(0,0,W,H);
+  for(const s of bgStars){cx.globalAlpha=.4+.4*Math.sin(s.t+=.03);cx.fillStyle='#fff';cx.beginPath();cx.arc(s.x*W,s.y*H,s.r,0,6.28);cx.fill()}
+  cx.globalAlpha=1;
+  if(!running){if(p)drawKuro();return}
+  t++;
+  // 移動
+  const sp=7;if(keys.ArrowLeft||keys.a)p.x-=sp;if(keys.ArrowRight||keys.d)p.x+=sp;
+  if(touchX!==null)p.x+=(touchX-p.x)*.2;
+  p.x=Math.max(p.r,Math.min(W-p.r,p.x));
+  if(Math.random()<.008)p.blink=8;p.blink--;p.hurt--;big--;
+  // 生成
+  if(--spawn<=0){add();spawn=Math.max(14,40-t/90)}
+  const pr=p.r*(big>0?1.5:1);
+  for(let i=items.length-1;i>=0;i--){const it=items[i];it.y+=it.vy;it.rot+=.05;
+    const d=Math.hypot(it.x-p.x,it.y-p.y);
+    if(d<pr+it.r){
+      if(it.type==='star'){combo++;const g=10*Math.min(1+Math.floor(combo/5),5)*(big>0?2:1);score+=g;burst(it.x,it.y,'#ffcc33');popText(it.x,it.y,'+'+g)}
+      else if(it.type==='moon'){big=420;burst(it.x,it.y,'#bfe3ff',20);popText(it.x,it.y,'パワーアップ！')}
+      else{ if(big>0){score+=30;burst(it.x,it.y,'#f66',14);popText(it.x,it.y,'ばくはつ+30')}
+            else if(p.hurt<=0){life--;combo=0;p.hurt=60;burst(it.x,it.y,'#f44',24);if(life<=0)end()} }
+      items.splice(i,1);continue}
+    if(it.y>H+30){if(it.type==='star')combo=0;items.splice(i,1)}
+  }
+  // 描画
+  for(const it of items){
+    if(it.type==='star')drawStar(it.x,it.y,it.r,it.rot,'#ffcc33');
+    else if(it.type==='moon'){cx.fillStyle='#e8f4ff';cx.beginPath();cx.arc(it.x,it.y,it.r,0,6.28);cx.fill();cx.fillStyle='#2a1f5c';cx.beginPath();cx.arc(it.x+6,it.y-4,it.r*.85,0,6.28);cx.fill()}
+    else{cx.fillStyle='#333';cx.beginPath();cx.arc(it.x,it.y,it.r,0,6.28);cx.fill();cx.strokeStyle='#c96';cx.lineWidth=3;cx.beginPath();cx.moveTo(it.x,it.y-it.r);cx.quadraticCurveTo(it.x+6,it.y-it.r-8,it.x+10,it.y-it.r-6);cx.stroke();
+      cx.fillStyle=t%8<4?'#f60':'#ff0';cx.beginPath();cx.arc(it.x+10,it.y-it.r-6,3,0,6.28);cx.fill()}
+  }
+  for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.x+=q.vx;q.y+=q.vy;q.vy+=.1;
+    if(q.text){cx.globalAlpha=q.life/40;cx.fillStyle='#fff';cx.font='bold 16px sans-serif';cx.textAlign='center';cx.fillText(q.text,q.x,q.y)}
+    else{cx.globalAlpha=q.life/30;cx.fillStyle=q.col;cx.fillRect(q.x-2,q.y-2,4,4)}
+    cx.globalAlpha=1;if(--q.life<=0)parts.splice(i,1)}
+  drawKuro();
+  // HUD
+  cx.fillStyle='#fff';cx.font='bold 20px sans-serif';cx.textAlign='left';cx.fillText('⭐ '+score,12,30);
+  cx.textAlign='right';cx.fillText('❤️'.repeat(life),W-12,30);
+  if(combo>=5){cx.textAlign='center';cx.fillStyle='#ffcc33';cx.fillText(combo+' コンボ！',W/2,30)}
+}
+function popText(x,y,text){parts.push({x,y,vx:0,vy:-1.5,life:40,text})}
+
+function end(){running=false;
+  const nb=score>best;if(nb){best=score;try{localStorage.kuroBest=best}catch(e){}}
+  document.getElementById('title').textContent=nb?'🎉 ハイスコア！':'おしまい';
+  document.getElementById('msg').innerHTML=`スコア：<b>${score}</b><br>ベスト：${best}<br><br>${score>=1000?'くろすけ大よろこび！':score>=400?'なかなかやるじゃん！':'もう一回いこ！'}`;
+  document.getElementById('btn').textContent='もう一回';
+  document.getElementById('ui').classList.remove('hidden')}
+document.getElementById('btn').onclick=()=>{reset();running=true;document.getElementById('ui').classList.add('hidden')};
+try{best=+localStorage.kuroBest||0}catch(e){}reset();loop();
+</script>
+</body>
+</html>

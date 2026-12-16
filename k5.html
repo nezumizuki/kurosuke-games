@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>連打しすぎ注意</title>
+<style>body{margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#eef;font-family:sans-serif;text-align:center;user-select:none}
+#b{width:180px;height:180px;border-radius:50%;border:none;background:#36f;color:#fff;font-size:28px;font-weight:bold;cursor:pointer}
+#n{font-size:48px;margin:10px}#m{font-size:20px;min-height:60px}</style></head><body><a href="index.html" style="position:fixed;left:10px;bottom:10px;z-index:99;background:rgba(0,0,0,.6);color:#fff;padding:10px 14px;border-radius:999px;font:14px sans-serif;text-decoration:none">← メニュー</a>
+<div id="n">0</div><button id="b">連打！</button><p id="m">10秒でできるだけ連打しよう。<br>ただし<b>ちょうど77回</b>じゃないと負け。</p>
+<script>
+let n=0,start=0,over=false,endAt=0;const b=document.getElementById('b'),N=document.getElementById('n'),m=document.getElementById('m');
+b.onclick=()=>{if(over){if(Date.now()-endAt<1500)return;n=0;over=false;start=0;b.textContent='連打！';N.textContent=0;m.innerHTML='もう一回。ちょうど77回ね';return}
+ if(!start){start=Date.now();setTimeout(fin,10000)}n++;N.textContent=n;
+ b.style.transform=`scale(${1+Math.sin(n)*.1}) rotate(${n*7}deg)`;
+ if(n===50)m.textContent='まだいける';if(n===70)m.textContent='そろそろ慎重に…';if(n===77)m.textContent='止まれ！！';if(n===78)m.textContent='あーあ'};
+function fin(){over=true;endAt=Date.now();b.textContent='もう一回';
+ m.innerHTML=n===77?'🎉 完璧！ちょうど77回！くろすけ感動':n>77?`${n}回。押しすぎ。指が元気すぎる`:`${n}回。もうちょっとがんばって`}
+</script></body></html>
